@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beyond the Consult</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F7F6F0;color:#14213C;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:24px}
+  p{margin:0 0 12px;font-size:17px}
+  a{color:#AD7A2B;font-weight:600}
+</style>
+</head>
+<body>
+<div>
+  <p>Opening Beyond the Consult&hellip;</p>
+  <p><a id="go" href="/">Tap here if the page does not open</a></p>
+</div>
+<script>
+// Entry page for tracked links (Pasha Kidney Care QR stands). Cloudflare Web Analytics records this page by its
+// address, so visits from this source show up under /go/pkc.html. Then it forwards to the guide named in ?to=
+// (a site page such as conditions/kidney-stones.html) or to the home page. Only site pages are allowed.
+(function () {
+  var dest = "/";
+  try {
+    var to = new URLSearchParams(location.search).get("to") || "";
+    if (/^(conditions|symptoms|investigations|procedures)\/[a-z0-9-]+\.html$/.test(to) ||
+        /^(patient-information|about|for-urologists)\.html$/.test(to)) {
+      dest = "/" + to + location.hash;
+    }
+  } catch (e) {}
+  document.getElementById("go").href = dest;
+  setTimeout(function () { location.replace(dest); }, 900);
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8df05b96b1d44c3baf5e6ed3ea0a3704"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
