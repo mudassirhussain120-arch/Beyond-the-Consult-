@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish today's Beyond the Consult post to Instagram (carousel) and the Facebook Page (photo post).
+"""Publish today's Beyond the Consult post to Instagram (single picture or carousel) and the Facebook Page (photo post).
 
 Reads social/queue/<YYYY-MM-DD>-<slug>/ (post.json, caption.txt, images) and publishes the
 folder whose date matches today (UTC). Standard library only. The token is read from the
@@ -175,14 +175,18 @@ def publish_instagram(d, folder, user, token, caption, urls, dry_run, url_wait):
             json.dump({"media_id": m.get("id"), "note": "found existing post"}, open(os.path.join(d, "posted.json"), "w"), indent=2)
             return
 
-    children = []
-    for i, u in enumerate(urls, 1):
-        c = graph("POST", f"{user}/media", token, {"image_url": u, "is_carousel_item": "true"})["id"]
-        wait_container(c, token, f"image {i}")
-        children.append(c)
-    car = graph("POST", f"{user}/media", token,
-                {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption})["id"]
-    wait_container(car, token, "carousel")
+    if len(urls) == 1:  # a single picture is an ordinary post, not a carousel
+        car = graph("POST", f"{user}/media", token, {"image_url": urls[0], "caption": caption})["id"]
+        wait_container(car, token, "image")
+    else:
+        children = []
+        for i, u in enumerate(urls, 1):
+            c = graph("POST", f"{user}/media", token, {"image_url": u, "is_carousel_item": "true"})["id"]
+            wait_container(c, token, f"image {i}")
+            children.append(c)
+        car = graph("POST", f"{user}/media", token,
+                    {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption})["id"]
+        wait_container(car, token, "carousel")
     pub = graph("POST", f"{user}/media_publish", token, {"creation_id": car})["id"]
     info = graph("GET", pub, token, {"fields": "permalink"})
     json.dump({"media_id": pub, "permalink": info.get("permalink"),
@@ -213,8 +217,8 @@ def main():
     meta = json.load(open(os.path.join(d, "post.json"), encoding="utf8"))
     caption = open(os.path.join(d, "caption.txt"), encoding="utf8").read().strip()
     images = meta["images"]
-    if not 2 <= len(images) <= 10:
-        fail("A carousel needs 2 to 10 images")
+    if not 1 <= len(images) <= 10:
+        fail("A post needs 1 to 10 images")
     if len(caption) > 2200:
         fail(f"Caption is {len(caption)} characters; Instagram allows 2200")
     for im in images:
