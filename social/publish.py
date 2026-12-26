@@ -143,8 +143,8 @@ def publish_facebook(d, folder, caption, urls, token, dry_run):
 def publish_instagram(d, folder, user, token, caption, urls, dry_run, url_wait):
     me = graph("GET", user, token, {"fields": "username"})
     print(f"Token OK for Instagram account @{me.get('username')}")
-    if me.get("username") != "beyondtheconsult":
-        fail("Token belongs to a different Instagram account than @beyondtheconsult")
+    if me.get("username") != "urologypakistan":
+        fail("Token belongs to a different Instagram account than @urologypakistan")
 
     for u in urls:
         r = check_url(u, 0 if dry_run else url_wait)
